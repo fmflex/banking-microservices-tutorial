@@ -34,6 +34,16 @@ subprojects { parentProject ->
         sourceCompatibility = 1.8
         targetCompatibility = 1.8
 
+        def coverageExcludes = [
+                '**/configuration/**',
+                '**/repositories/**',
+                '**/events/**',
+                '**/exceptions/**',
+                '**/commands/**',
+                '**/models/**',
+                '**/Application.class'
+        ]
+
         if(parentProject.name.equals('domain-services')) {
             apply plugin: "application"
             apply plugin: 'com.github.johnrengelman.shadow'
@@ -128,18 +138,29 @@ subprojects { parentProject ->
             }
             afterEvaluate {
                 classDirectories = files(classDirectories.files.collect {
-                    fileTree(dir: it,
-                            exclude: [
-                                    '**/configuration/**',
-                                    '**/repositories/**',
-                                    '**/events/**',
-                                    '**/exceptions/**',
-                                    '**/commands/**',
-                                    '**/models/**',
-                                    '**/Application'
-                            ]
-                    )
+                    fileTree(dir: it, exclude: coverageExcludes)
                 })
+            }
+        }
+
+        jacocoTestCoverageVerification {
+            executionData = files(jacocoTestReport.executionData)
+            classDirectories = files(sourceSets.main.output)
+            afterEvaluate {
+                classDirectories = files(classDirectories.files.collect {
+                    fileTree(dir: it, exclude: coverageExcludes)
+                })
+            }
+            if (parentProject.name.equals('domain-services')) {
+                violationRules {
+                    rule {
+                        limit {
+                            counter = 'LINE'
+                            value = 'COVEREDRATIO'
+                            minimum = 0.80
+                        }
+                    }
+                }
             }
         }
 
@@ -225,6 +246,9 @@ subprojects { parentProject ->
         test {
             useJUnitPlatform()
             systemProperties['pact.rootDir'] = "../../tests/pact-tests"
+            filter {
+                failOnNoMatchingTests = false
+            }
         }
 
         task jacocoRootReport(type: org.gradle.testing.jacoco.tasks.JacocoReport) {
@@ -240,6 +264,8 @@ subprojects { parentProject ->
             }
         }
 
-        //test.finalizedBy(jacocoTestCoverageVerification)
+        if (parentProject.name.equals('domain-services')) {
+            test.finalizedBy(jacocoTestCoverageVerification)
+        }
     }
 }

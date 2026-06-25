@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    env:
+      MICRONAUT_ENVIRONMENTS: external_mocks
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build (without tests)
+        run: ./gradlew build -x test
+
+      - name: Unit tests
+        run: ./gradlew test -x :tests:integration-tests:test --tests "*.unit.*"
+
+      - name: Isolation tests
+        run: ./gradlew test -x :tests:integration-tests:test --tests "*.isolation.*"
+
+      - name: Coverage verification (per-service 80% gate)
+        run: ./gradlew jacocoTestCoverageVerification
+
+      - name: Coverage report
+        if: always()
+        run: ./gradlew jacocoTestReport
+
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-coverage-reports
+          path: |
+            domain-services/*/coverage/**
+            domain-services/*/build/reports/jacoco/test/**

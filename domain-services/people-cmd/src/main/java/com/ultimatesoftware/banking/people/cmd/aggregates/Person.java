@@ -12,6 +12,7 @@ import com.ultimatesoftware.banking.people.events.PersonCreatedEvent;
 import com.ultimatesoftware.banking.people.events.PersonEvent;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
 import org.axonframework.modelling.command.AggregateIdentifier;
@@ -21,6 +22,7 @@ import static org.axonframework.modelling.command.AggregateLifecycle.apply;
 
 @Getter
 @AllArgsConstructor
+@NoArgsConstructor
 public class Person {
     @AggregateIdentifier
     private ObjectId id;

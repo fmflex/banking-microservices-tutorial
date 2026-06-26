@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 
 @Singleton
 public class PasswordRulesImpl implements PasswordRules {
-    private static final Pattern symbol = Pattern.compile("[A-Za-z0-9 ]*", Pattern.CASE_INSENSITIVE);
+    private static final Pattern symbol = Pattern.compile("[^A-Za-z0-9]");
     private static final Pattern upperCase = Pattern.compile("(?s).*[A-Z].*");
     private static final Pattern lowerCase = Pattern.compile("(?s).*[a-z].*");
 

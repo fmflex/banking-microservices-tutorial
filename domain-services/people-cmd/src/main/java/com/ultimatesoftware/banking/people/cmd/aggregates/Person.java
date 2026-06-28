@@ -74,8 +74,8 @@ public class Person {
     }
 
     @EventSourcingHandler
-    public void on(ResetPasswordCommand event) {
-        password = event.getAuthenticationDto().getPassword();
+    public void on(PasswordResetEvent event) {
+        password = event.getPassword();
     }
 
     @EventSourcingHandler

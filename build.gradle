@@ -264,6 +264,10 @@ subprojects { parentProject ->
             }
         }
 
+        // Each `test` invocation finalizes with the 80% LINE gate. The CI workflow runs the
+        // unit-only step first, so the gate is intentionally enforced against unit tests alone
+        // (isolation tests only add coverage on top). Every domain-service already meets 80%
+        // on unit tests, so the unit step never fails prematurely.
         if (parentProject.name.equals('domain-services')) {
             test.finalizedBy(jacocoTestCoverageVerification)
         }

@@ -13,8 +13,11 @@ import com.ultimatesoftware.banking.people.events.PasswordResetEvent;
 import com.ultimatesoftware.banking.people.events.PersonCreatedEvent;
 import org.axonframework.test.aggregate.AggregateTestFixture;
 import org.axonframework.test.aggregate.FixtureConfiguration;
+import org.bson.types.ObjectId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class PersonTest {
     private FixtureConfiguration<Person> fixture;
@@ -74,6 +77,19 @@ public class PersonTest {
         fixture.givenCommands(createCommand)
             .when(resetCommand)
             .expectException(InvalidPasswordException.class);
+    }
+
+    @Test
+    public void givenCreatedAndResetEvents_whenReconstituting_thenPasswordReflectsReset() {
+        ObjectId id = new ObjectId();
+        String newPassword = "NewPassword1!";
+        Person person = new Person();
+        person.on(PersonCreatedEvent.builder()
+            .id(id).email(email).password(password).firstName(firstName).lastName(lastName).build());
+        person.on(PasswordResetEvent.builder()
+            .id(id.toHexString()).email(email).password(newPassword).build());
+
+        assertEquals(newPassword, person.getPassword());
     }
 
     @Test
